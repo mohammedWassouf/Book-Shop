@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\authentication;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class RegisterController extends Controller
+{
+    public function register(Request $request)
+    {
+
+        $request->validate([
+
+            'name' => 'required | string | min:3 | max:20 ',
+            'phone_number' => 'required | string | digits:10 |unique:users,phone_number',
+            'password' => 'required | string | min:3 | max:20 | confirmed ',
+            'role' => 'sometimes | string | in:admin,user'
+
+        ], [
+
+            'name.required' => 'name field is required',
+            'name.string' => 'name field must be a valid string',
+            'name.min' => 'name field must be atleast three characters',
+            'name.max' => 'name field can not be more than 20 characters ',
+
+            'phone_number.required' => 'phone field is required',
+            'phone_number.string' => 'phone field must be a valid string',
+            'phone_number.digits' => 'phone  must be a 10 digits number',
+            'phone_number.unique' => 'cannot use the same phone number more than once',
+
+
+            'password.required' => 'password field is required',
+            'password.string' => 'password field must be a valid string',
+            'password.min' => 'password field must be atleast three characters',
+            'password.max' => 'password field can not be more than 20 characters ',
+
+            'role.string' => 'role must be either (user) or (admin)',
+            'role.in' => 'role must be either (user) or (admin)',
+        ]);
+
+
+        $user =  User::create([
+            'name' => $request->name,
+            'phone_number' => $request->phone_number,
+            'role' => $request->role,
+            'password' => Hash::make($request->password)
+        ]);
+
+        return response()->json(["message" => "WELCOME ! ,account created succefully ", "user" => $user], 201);
+    }
+}
