@@ -18,7 +18,7 @@ Route::get('/user', function (Request $request) {
 
 //AUTHENTICATION
 Route::prefix('auth')->group(function () {
-    Route::post('register', [RegisterController::class, 'register']);
-    Route::post('login', [LoginController::class, 'login']);
+    Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:5,1');;
+    Route::post('login', [LoginController::class, 'login'])->middleware('throttle:5,1');;
     Route::post('logout', [LogoutController::class, 'logout'])->middleware('auth:sanctum');
 });

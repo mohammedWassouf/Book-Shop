@@ -16,7 +16,7 @@ class RegisterController extends Controller
 
             'name' => 'required | string | min:3 | max:20 ',
             'phone_number' => 'required | string | digits:10 |unique:users,phone_number',
-            'password' => 'required | string | min:3 | max:20 | confirmed ',
+            'password' => 'required | string | min:8 | max:20 | confirmed ',
             'role' => 'sometimes | string | in:admin,user'
 
         ], [
@@ -34,7 +34,7 @@ class RegisterController extends Controller
 
             'password.required' => 'password field is required',
             'password.string' => 'password field must be a valid string',
-            'password.min' => 'password field must be atleast three characters',
+            'password.min' => 'password field must be atleast 8 characters',
             'password.max' => 'password field can not be more than 20 characters ',
 
             'role.string' => 'role must be either (user) or (admin)',
