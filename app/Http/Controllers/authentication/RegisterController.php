@@ -15,7 +15,7 @@ class RegisterController extends Controller
         $request->validate([
 
             'name' => 'required | string | min:3 | max:20 ',
-            'phone_number' => 'required | string | digits:10 |unique:users,phone_number',
+            'phone_number' => 'required | string | digits:10 | regex:/^09\d{8}$/ |unique:users,phone_number',
             'password' => 'required | string | min:8 | max:20 | confirmed ',
             'role' => 'sometimes | string | in:admin,user'
 
@@ -26,11 +26,11 @@ class RegisterController extends Controller
             'name.min' => 'name field must be atleast three characters',
             'name.max' => 'name field can not be more than 20 characters ',
 
-            'phone_number.required' => 'phone field is required',
-            'phone_number.string' => 'phone field must be a valid string',
-            'phone_number.digits' => 'phone  must be a 10 digits number',
+            'phone_number.required' => 'phone number is required',
+            'phone_number.string' => 'this phone number is not valid ',
+            'phone_number.digits' => 'phone number must be a 10 digits number',
             'phone_number.unique' => 'cannot use the same phone number more than once',
-
+            'phone_number.starts_with' => 'phone number must starts with 09',
 
             'password.required' => 'password field is required',
             'password.string' => 'password field must be a valid string',
@@ -46,7 +46,7 @@ class RegisterController extends Controller
             'name' => $request->name,
             'phone_number' => $request->phone_number,
             'role' => $request->role,
-            'password' => Hash::make($request->password)
+            'password' => $request->password,
         ]);
 
         return response()->json(["message" => "WELCOME ! ,account created succefully ", "user" => $user], 201);
