@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Book extends Model
+{
+
+    protected $guarded = ['id'];
+
+    function categories()
+    {
+        return $this->belongsToMany(Category::class, 'book_category');
+    }
+
+
+    function author()
+    {
+        return $this->belongsTo(Author::class);
+    }
+}

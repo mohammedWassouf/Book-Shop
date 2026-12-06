@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->unique()->constrained('users');
             $table->enum('address', ['Hama', 'Damascus'])->default('Damascus');
             $table->date('date_of_birth')->nullable();
-            $table->string('avatar');//image
+            $table->string('avatar')->nullable();//image
             $table->timestamps();
         });
     }
