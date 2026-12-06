@@ -107,4 +107,12 @@ class AuthorController extends Controller
         $author = Author::where('name', $request->name)->firstOrFail()->delete();
         return  response()->json(["message" => "author has been deleted succefully"], 200);
     }
+
+
+//BOOKS RELATED FUN'S   
+
+
+
+
+
 }
