@@ -43,7 +43,8 @@ class BookController extends Controller
                 'price' => 'required | numeric | decimal:0,2 | min:0',
                 'description' => 'nullable | string | max:1000',
                 'author' => 'required | string',
-                'category_name'=>'required|string|exists:categories,name'
+                'category_ids' => 'required|array|min:1',
+                'category_ids.*' => 'exists:categories,id'
 
             ],
             [
@@ -72,7 +73,7 @@ class BookController extends Controller
 
 
         $author = Author::where('name', $request->author)->first();
-        $category=Category::where('name',$validated['category_name'])->first();
+
         if (!($author === null)) {                                  // here code the adding logic
 
             $author_id = $author->id;
@@ -86,7 +87,7 @@ class BookController extends Controller
                 
             ]
             );
-            $book->categories()->attach($category->id);
+            $book->categories()->attach($validated['category_ids']);
             return response()->json(["message" => "book added successfully", "book" => $book], 201);
         }
 
@@ -116,8 +117,8 @@ class BookController extends Controller
      * Display the specified resource.
      */
     public function show(Book $book)
-    {
-        //
+    {    
+    return response()->json($book->load(['author', 'categories']));
     }
 
     /**
