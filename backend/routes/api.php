@@ -58,7 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //BOOKS
  Route::prefix('book')->group(function () {
-    Route::get('get', [BookController::class, 'show']);
+    Route::get('get/{book}', [BookController::class, 'show']);
     Route::post('create', [BookController::class, 'store']);
     Route::delete('delete', [BookController::class, 'destroy']);
     Route::put('update', [BookController::class, 'update']);

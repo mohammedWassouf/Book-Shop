@@ -14,4 +14,10 @@ protected $fillable = ['name'];
     function books()  {
         return $this->belongsToMany(Book::class,'book_category');
     }
+    protected $hidden = [
+    'created_at',
+    'updated_at',
+    'id',
+    'pivot'
+];
 }
