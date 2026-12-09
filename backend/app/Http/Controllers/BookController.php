@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,8 +42,8 @@ class BookController extends Controller
                 'quantity' => 'nullable | integer |min:1 |max:999',
                 'price' => 'required | numeric | decimal:0,2 | min:0',
                 'description' => 'nullable | string | max:1000',
-
-                'author' => 'required | string'
+                'author' => 'required | string',
+                'category_name'=>'required|string|exists:categories,name'
 
             ],
             [
@@ -71,7 +72,7 @@ class BookController extends Controller
 
 
         $author = Author::where('name', $request->author)->first();
-
+        $category=Category::where('name',$validated['category_name'])->first();
         if (!($author === null)) {                                  // here code the adding logic
 
             $author_id = $author->id;
@@ -82,13 +83,14 @@ class BookController extends Controller
                 'quantity' => $validated['quantity'] ?? 0,
                 'price' => $validated['price'],
                 'description' => $request->description,
-
-            ]);
-
+                
+            ]
+            );
+            $book->categories()->attach($category->id);
             return response()->json(["message" => "book added successfully", "book" => $book], 201);
         }
 
-
+        
         //creating the author if it doesn't exist
 
         $new_made_author = Author::create([
@@ -133,4 +135,7 @@ class BookController extends Controller
     {
         //
     }
+
+
+    
 }

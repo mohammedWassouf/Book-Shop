@@ -5,6 +5,7 @@ use App\Http\Controllers\authentication\LogoutController;
 use App\Http\Controllers\authentication\RegisterController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -64,7 +65,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('showAll', [BookController::class, 'index']);
     });
 
-
-
+    //Category
+    Route::post('create_category',[CategoryController::class,'store']);
+    Route::get('show_all_categories',[CategoryController::class,'index']);
+    Route::delete('delete_category',[CategoryController::class,'destroy']);
+    Route::post('books_by_category',[CategoryController::class,'books_by_category']);
 
 });
