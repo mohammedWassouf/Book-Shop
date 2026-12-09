@@ -19,4 +19,8 @@ class Book extends Model
     {
         return $this->belongsTo(Author::class);
     }
+    protected $hidden = [
+    'created_at',
+    'updated_at',
+    'author_id'];
 }
