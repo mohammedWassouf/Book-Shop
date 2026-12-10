@@ -46,29 +46,35 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
     //AUTHORS
- Route::prefix('author')->group(function () {
-    Route::get('get', [AuthorController::class, 'show']);
-    Route::post('create', [AuthorController::class, 'store']);
-    Route::delete('delete', [AuthorController::class, 'destroy']);
-    Route::put('update', [AuthorController::class, 'update']);
-    Route::get('showAll', [AuthorController::class, 'index']);
+    Route::prefix('author')->group(function () {
+        Route::get('get', [AuthorController::class, 'show']);
+        Route::post('create', [AuthorController::class, 'store']);
+        Route::delete('delete', [AuthorController::class, 'destroy']);
+        Route::put('update', [AuthorController::class, 'update']);
+        Route::get('showAll', [AuthorController::class, 'index']);
     });
 
 
 
     //BOOKS
- Route::prefix('book')->group(function () {
-    Route::get('get/{book}', [BookController::class, 'show']);
-    Route::post('create', [BookController::class, 'store']);
-    Route::delete('delete', [BookController::class, 'destroy']);
-    Route::put('update', [BookController::class, 'update']);
-    Route::get('showAll', [BookController::class, 'index']);
+    Route::prefix('book')->group(function () {
+        Route::get('get/{book}', [BookController::class, 'show']);
+        Route::post('create', [BookController::class, 'store']);
+        Route::delete('delete', [BookController::class, 'destroy']);
+        Route::put('update', [BookController::class, 'update']);
+        Route::get('showAll', [BookController::class, 'index']);
     });
 
     //Category
-    Route::post('create_category',[CategoryController::class,'store']);
-    Route::get('show_all_categories',[CategoryController::class,'index']);
-    Route::delete('delete_category',[CategoryController::class,'destroy']);
-    Route::post('books_by_category',[CategoryController::class,'books_by_category']);
+    Route::post('create_category', [CategoryController::class, 'store']);
+    Route::get('show_all_categories', [CategoryController::class, 'index']);
+    Route::delete('delete_category', [CategoryController::class, 'destroy']);
+    Route::post('books_by_category', [CategoryController::class, 'books_by_category']);
+
+
+
+    //SEARCHING FUNCTION (BOOK NAME / AUTHOR NAME / CATEGORY)
+    Route::get('search', [BookController::class, 'search']);
+
 
 });
