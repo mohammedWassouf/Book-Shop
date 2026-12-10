@@ -52,4 +52,8 @@ class User extends Authenticatable
     function profile(){
         return $this->hasOne(Profile::class);
     }
+
+    function orders(){
+        return $this->hasMany(Order::class);
+    }
 }

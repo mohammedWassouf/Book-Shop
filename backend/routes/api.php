@@ -6,6 +6,7 @@ use App\Http\Controllers\authentication\RegisterController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +76,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //SEARCHING FUNCTION (BOOK NAME / AUTHOR NAME / CATEGORY)
     Route::get('search', [BookController::class, 'search']);
+
+
+    //*making order
+    Route::post('order', [OrderController::class, 'store']);
 
 
 });

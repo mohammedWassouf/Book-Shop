@@ -19,8 +19,14 @@ class Book extends Model
     {
         return $this->belongsTo(Author::class);
     }
+
+    function orders()
+    {
+        return $this->belongsToMany(Order::class, 'book_order');
+    }
     protected $hidden = [
-    'created_at',
-    'updated_at',
-    'author_id'];
+        'created_at',
+        'updated_at',
+        'author_id'
+    ];
 }

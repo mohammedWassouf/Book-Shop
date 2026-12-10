@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('phone_number')->unique();
-            $table->enum('role', ['main_admin','admin', 'user'])->default('user');
+            $table->enum('role', ['main_admin','admin', 'user'])->default('user');//!  change it to borrower
          //   $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
