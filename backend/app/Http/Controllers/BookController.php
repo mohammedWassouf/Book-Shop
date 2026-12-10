@@ -148,10 +148,17 @@ class BookController extends Controller
             'search_item' => ['required', 'string', 'max:255']
         ]);
 
+
         $search_item = $validated['search_item'];
+
+
+
         $books = Book::where(function ($query) use ($search_item) {
 
             $query->where('title', 'like', "%{$search_item}%")
+            ->orWhereHas('author', function ($aot_query) use ($search_item) {
+                    $aot_query->where('name', 'like', "%{$search_item}%");
+                })
                 ->orWhereHas('categories', function ($cat_query) use ($search_item) {
                     $cat_query->where('name', 'like', "%{$search_item}%");
                 });
