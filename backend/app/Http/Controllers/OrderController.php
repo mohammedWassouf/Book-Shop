@@ -32,16 +32,14 @@ class OrderController extends Controller
             'books.*.return_date' => ['required', 'date', 'after:today'], //!  address
         ]);
 
+        $book_ids = collect($validated['books'])->pluck('id')->toArray();     //* updating logic here in order to send only one query :)
+        $database_books = Book::query()->whereIn('id', $book_ids)->get()->keyBy('id');
+
         foreach ($validated['books'] as $book) {
-            $database_book = Book::find($book['id']);
-            //dd($database_book);
-            if ($book['quantity'] > $database_book->quantity) {
+            if ($book['quantity'] > $database_books[$book['id']]->quantity) {
                 return response()->json(["message" => "quantities are more than what in the database"], 422);
             }
         }
-
-
-
 
         $order = DB::transaction(function () use ($validated) {
 
@@ -63,7 +61,7 @@ class OrderController extends Controller
 
             return $order;
         });
-       
+
 
         return response()->json(["message" => "order created succefully", "borrower" => $borrower_id, "details" => $order], 201);
     }
@@ -91,4 +89,10 @@ class OrderController extends Controller
     {
         //
     }
+
+
+
+
+
+    
 }

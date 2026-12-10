@@ -8,6 +8,8 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -80,6 +82,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //*making order
     Route::post('order', [OrderController::class, 'store']);
+
+    //display borrower's borroweings record
+
+    Route::get('record', [UserController::class, 'showOrderDetails']);
 
 
 });
