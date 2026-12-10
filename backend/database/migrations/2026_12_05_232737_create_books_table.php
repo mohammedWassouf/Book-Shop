@@ -11,11 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('books', function (Blueprint $table) {
+        Schema::create('books', function (Blueprint $table) { //todo add eissa fields
             $table->id();
             $table->foreignId('author_id')->constrained('authors');
             $table->string('title')->index()->unique();
-            // $table->string('author');
             $table->unsignedInteger('quantity')->default(0);  //no negative values
             $table->decimal('price',10,2);
             $table->text('description')->nullable();
