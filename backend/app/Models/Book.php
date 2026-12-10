@@ -22,7 +22,7 @@ class Book extends Model
 
     function orders()
     {
-        return $this->belongsToMany(Order::class, 'book_order');
+        return $this->belongsToMany(Order::class, 'book_order')->withPivot('quantity', 'return_date','status');;
     }
     protected $hidden = [
         'created_at',
