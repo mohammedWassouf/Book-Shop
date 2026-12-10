@@ -16,8 +16,8 @@ class Order extends Model
 
     function books()
     {
-        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity', 'return_date','status');
+        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity', 'return_date','shipment_status');
     }
 
-    
+
 }
