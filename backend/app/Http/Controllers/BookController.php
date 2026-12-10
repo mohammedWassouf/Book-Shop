@@ -21,7 +21,7 @@ class BookController extends Controller
      */
     public function index()
     {
-        return response()->json(["message"=>"here are all the books","books"=>Book::all()], 200);
+        return response()->json(["message" => "here are all the books", "books" => Book::all()], 200);
     }
 
     /**
@@ -77,21 +77,22 @@ class BookController extends Controller
         if (!($author === null)) {                                  // here code the adding logic
 
             $author_id = $author->id;
-            $book = Book::create([
+            $book = Book::create(
+                [
 
-                'author_id' => $author_id,
-                'title' => $validated['title'],
-                'quantity' => $validated['quantity'] ?? 0,
-                'price' => $validated['price'],
-                'description' => $request->description,
-                
-            ]
+                    'author_id' => $author_id,
+                    'title' => $validated['title'],
+                    'quantity' => $validated['quantity'] ?? 0,
+                    'price' => $validated['price'],
+                    'description' => $request->description,
+
+                ]
             );
             $book->categories()->attach($validated['category_ids']);
             return response()->json(["message" => "book added successfully", "book" => $book], 201);
         }
 
-        
+
         //creating the author if it doesn't exist
 
         $new_made_author = Author::create([
@@ -104,9 +105,9 @@ class BookController extends Controller
 
             'author_id' => $new_author_id,
             'title' => $validated['title'],
-                'quantity' => $validated['quantity'] ?? 0,
-                'price' => $validated['price'],
-                'description' => $request->description,
+            'quantity' => $validated['quantity'] ?? 0,
+            'price' => $validated['price'],
+            'description' => $request->description,
 
         ]);
 
@@ -117,8 +118,8 @@ class BookController extends Controller
      * Display the specified resource.
      */
     public function show(Book $book)
-    {    
-    return response()->json($book->load(['author', 'categories']));
+    {
+        return response()->json($book->load(['author', 'categories']));
     }
 
     /**
@@ -138,5 +139,30 @@ class BookController extends Controller
     }
 
 
-    
+    ///////////////////
+
+    function search(Request $request)
+    {
+
+        $validated = $request->validate([
+            'search_item' => ['required', 'string', 'max:255']
+        ]);
+
+        $search_item = $validated['search_item'];
+        $books = Book::where(function ($query) use ($search_item) {
+
+            $query->where('title', 'like', "%{$search_item}%")
+                ->orWhereHas('categories', function ($cat_query) use ($search_item) {
+                    $cat_query->where('name', 'like', "%{$search_item}%");
+                });
+        })->get();
+
+        if ($books->isNotEmpty()) {
+            return response()->json($books, 200);
+        }
+
+        return response()->json(["message" => "did not found any books"], 404);
+    }
+
+
 }
