@@ -8,6 +8,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Psy\Completion\FuzzyMatcher;
 
 class OrderController extends Controller
 {
@@ -15,8 +16,12 @@ class OrderController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-    {
-        //
+    {  
+return Order::with([
+        'borrower',
+        'books'
+    ])->get();
+
     }
 
     /**
@@ -90,5 +95,22 @@ class OrderController extends Controller
     public function destroy(Order $order)
     {
         //
+    }
+    public function updateStatus(Request $request,Order $order,Book $book){
+
+        $validated = $request->validate(['status' => 'required|in:preparing,sent,recieved']);
+
+        $order->books()->updateExistingPivot($book->id,['status' => $validated['status']]);
+
+        return response()->json(['message' => 'Status Updated Successfully']);
+        }
+    public function updatePaymentStatus(Request $request,Order $order,Book $book){
+        
+        $validated = $request->validate(['payment_status' => 'required|in:paid,unpaid']);
+
+        $order->books()->updateExistingPivot($book->id,['payment_status' => $validated['payment_status']]);
+
+        return response()->json(['message' => 'Payment Status Updated Successfully']);
+
     }
 }

@@ -20,7 +20,8 @@ return new class extends Migration
             $table->integer('price')->nullable();
             $table->enum('status', ['preparing', 'sent', 'recieved'])->default('preparing'); //!  change it to borrower
             $table->date('return_date');
-            $table->string('address')->nullable();    //!  payment info  /additional req/
+            $table->string('address')->nullable();
+            $table->enum('payment_status',['paid','unpaid'])->default('unpaid');
             $table->timestamps();
         });
     }
