@@ -44,15 +44,16 @@ class OrderController extends Controller
         $order = DB::transaction(function () use ($validated) {
 
             $order = Order::create([
-                'user_id' => Auth::user()->id
+                'user_id' => Auth::user()->id,
+                'price' => 0,
+                'shipment_status' => 'preparing',
+                'address' => 'non',
+                'paying_status' => 'unpaid'
             ]);
             foreach ($validated['books'] as $book) {
                 $order->books()->attach([$book['id'] => [
                     'quantity' => $book['quantity'],
                     'return_date' => $book['return_date'],
-                    'price' => 0,
-                    'status' => 'preparing',
-                    'address' => 'non'
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
@@ -89,10 +90,4 @@ class OrderController extends Controller
     {
         //
     }
-
-
-
-
-
-    
 }
