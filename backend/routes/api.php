@@ -8,6 +8,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -84,4 +85,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('orders/{order}/books/{book}/status',[OrderController::class,'updateStatus']);//To Update Status's Order
     Route::patch('orders/{order}/books/{book}/payment',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
 
+    Route::patch('orders/{order}/shipment_status',[OrderController::class,'updateShipmentStatus']);//To Update Status's Order
+    Route::patch('orders/{order}/payment_status',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
+
+
+    Route::get('record', [UserController::class, 'showOrderDetails']);
+    // Favorite
+    Route::post('books/{book}/favorite',[BookController::class,'toggleFavorite']);
+    Route::get('favorites',[BookController::class,'getFavorites']);
 });

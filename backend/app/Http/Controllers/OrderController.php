@@ -63,9 +63,8 @@ return Order::with([
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
-                $database_book->decrement('quantity', $book['quantity']);
+                //$database_book->decrement('quantity', $book['quantity']);  //! decrement when status becomes sent ????
             }
-
             return $order;
         });
        
@@ -96,11 +95,27 @@ return Order::with([
     {
         //
     }
-    public function updateStatus(Request $request,Order $order,Book $book){
-
-        $validated = $request->validate(['status' => 'required|in:preparing,sent,recieved']);
-
-        $order->books()->updateExistingPivot($book->id,['status' => $validated['status']]);
+ 
+    public function updateShipmentStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'shipment_status' => 'required|in:preparing,sent,received',
+        ]);
+        if ($order->shipment_status !== 'sent'&&$validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
+            {
+                foreach ($order->books as $book)
+                    {
+                        $book->decrement('quantity',$book->pivot->quantity);
+                    }
+            }
+        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'received') // Status = received ==> increment in DataBase
+            {
+                foreach ($order->books as $book)
+                    {
+                        $book->increment('quantity',$book->pivot->quantity);
+                    }
+            }
+        $order->update($validated);
 
         return response()->json(['message' => 'Status Updated Successfully']);
         }
