@@ -16,7 +16,7 @@ class OrderController extends Controller
      */
     public function index()
     {
-        //
+        return response()->json(Order::with(['borrower', 'books'])->get(), 200);
     }
 
     /**
@@ -24,6 +24,7 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
+
         $borrower_id = Auth::user()->id;
         $validated = $request->validate([
             'books' => ['required', 'array', 'min:1'],
@@ -41,11 +42,11 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($validated) {
-
+        $order = DB::transaction(function () use ($validated,$database_books) {
+$total = 0;
             $order = Order::create([
                 'user_id' => Auth::user()->id,
-                'price' => 0,
+                'total_price' => 0,
                 'shipment_status' => 'preparing',
                 'address' => 'non',
                 'paying_status' => 'unpaid'
@@ -57,9 +58,13 @@ class OrderController extends Controller
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
-                $database_book->decrement('quantity', $book['quantity']);
-            }
+                $database_book->decrement('quantity', $book['quantity']);  //! decrement when status becomes sent ????
 
+               $total += $database_books[$book['id']]->price * $book['quantity'];
+
+
+                }
+            $order->update(['total_price' => $total]);
             return $order;
         });
 
@@ -89,5 +94,26 @@ class OrderController extends Controller
     public function destroy(Order $order)
     {
         //
+    }
+
+
+    public function updateShipmentStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'shipment_status' => 'required|in:preparing,sent,recieved',
+        ]);
+        $order->update($validated);
+
+        return response()->json(['message' => 'Status Updated Successfully', 'order' => $order]);
+    }
+
+    public function updatePaymentStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'paying_status' => 'required|in:paid,unpaid',
+        ]);
+        $order->update($validated);
+
+        return response()->json(['message' => 'Payment Status Updated Successfully', 'order' => $order]);
     }
 }

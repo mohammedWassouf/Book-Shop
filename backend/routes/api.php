@@ -80,10 +80,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('search', [BookController::class, 'search']);
 
 
-    //*making order
-    Route::post('order', [OrderController::class, 'store']);
+        //Oreders
+    Route::post('order', [OrderController::class, 'store']); //Making Oreder
+    Route::get('orders', [OrderController::class,'index']);  // Show All Oreders In Dashborad
+    Route::patch('orders/{order}/shipment_status',[OrderController::class,'updateShipmentStatus']);//To Update Status's Order
+    Route::patch('orders/{order}/payment_status',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
 
-    //display borrower's borroweings record
 
     Route::get('record', [UserController::class, 'showOrderDetails']);
 
