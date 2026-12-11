@@ -14,7 +14,7 @@ class UserController extends Controller
       //  $orders = $request->user()->orders()->with('books')->get();
       //  $details = [];
 
-        $data = DB::table('orders AS o')->where('user_id', $user_id)->join('book_order AS bo', 'o.id', 'bo.order_id')->join('books AS b', 'bo.book_id', 'b.id')->select('o.id AS order_id', 'b.title', 'bo.return_date', 'o.shipment_status','o.paying_status')->get()->groupBy('order_id');
+        $data = DB::table('orders AS o')->where('user_id', $user_id)->join('book_order AS bo', 'o.id', 'bo.order_id')->join('books AS b', 'bo.book_id', 'b.id')->select('o.id AS order_id','b.title','bo.quantity','bo.return_date', 'o.shipment_status','o.paying_status','o.total_price')->get()->groupBy('order_id');
         //dump($data);
         // foreach ($orders as $order) {   //! THIS IS BAD WAY OF GETTING THE INFO ,, CHANGE IT LATER (it works for now)
         //     foreach ($order->books as $book) {

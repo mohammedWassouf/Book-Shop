@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->integer('price')->nullable();
+            $table->decimal('total_price',10,2)->nullable();
             $table->enum('shipment_status', ['preparing', 'sent', 'recieved'])->default('preparing'); //!  change it to borrower
             $table->string('address')->nullable();
             $table->enum('paying_status', ['paid', 'unpaid'])->default('unpaid');

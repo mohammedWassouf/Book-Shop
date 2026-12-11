@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
 
-    protected $fillable = ['user_id'];
+    protected $fillable = ['user_id', 'total_price', 'shipment_status', 'address', 'paying_status'];
 
     function borrower()
     {
@@ -16,7 +16,7 @@ class Order extends Model
 
     function books()
     {
-        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity', 'return_date','shipment_status');
+        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity', 'return_date');
     }
 
 
