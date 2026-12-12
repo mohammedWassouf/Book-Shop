@@ -27,6 +27,11 @@ class Book extends Model
     protected $hidden = [
         'created_at',
         'updated_at',
-        'author_id'
+        'author_id',
+        'pivot'
     ];
+    public function favoritedBy(){
+        return $this->belongsToMany(User::class,'favorite_books');
+    }
+   
 }

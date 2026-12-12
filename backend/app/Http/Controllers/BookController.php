@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -110,7 +111,7 @@ class BookController extends Controller
             'description' => $request->description,
 
         ]);
-
+        $book_2->categories()->attach($validated['category_ids']);
         return response()->json(["message" => "book added successfully + author", "book" => $book_2, "author" => $new_made_author], 201);
     }
 
@@ -171,5 +172,28 @@ class BookController extends Controller
         return response()->json(["message" => "did not found any books"], 404);
     }
 
+    function toggleFavorite (Book $book)
+    {
+        
+        $user = User::findOrFail(Auth::id());
+
+    if ($user->favoriteBooks()->where('book_id', $book->id)->exists())
+    {
+        $user->favoriteBooks()->detach($book->id);
+
+        return response()->json(['message' => 'Removed from favorites']);
+    }
+
+    $user->favoriteBooks()->attach($book->id);
+
+    return response()->json(['message' => 'Added to favorites']);
+
+    }
+    public function getFavorites()
+{
+    $user = User::findOrFail(Auth::id());
+
+    return response()->json($user->favoriteBooks()->get());
+}
 
 }

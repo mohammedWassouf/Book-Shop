@@ -58,7 +58,6 @@ $total = 0;
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
-                $database_book->decrement('quantity', $book['quantity']);  //! decrement when status becomes sent ????
 
                $total += $database_books[$book['id']]->price * $book['quantity'];
 
@@ -102,6 +101,20 @@ $total = 0;
         $validated = $request->validate([
             'shipment_status' => 'required|in:preparing,sent,recieved',
         ]);
+        if ($order->shipment_status !== 'sent'&&$validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
+            {
+                foreach ($order->books as $book)
+                    {
+                        $book->decrement('quantity',$book->pivot->quantity);
+                    }
+            }
+        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'recieved') // Status = received ==> increment in DataBase
+            {
+                foreach ($order->books as $book)
+                    {
+                        $book->increment('quantity',$book->pivot->quantity);
+                    }
+            }
         $order->update($validated);
 
         return response()->json(['message' => 'Status Updated Successfully', 'order' => $order]);

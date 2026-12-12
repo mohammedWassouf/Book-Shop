@@ -80,14 +80,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('search', [BookController::class, 'search']);
 
 
-        //Oreders
+    //Oreders
     Route::post('order', [OrderController::class, 'store']); //Making Oreder
     Route::get('orders', [OrderController::class,'index']);  // Show All Oreders In Dashborad
+    Route::patch('orders/{order}/books/{book}/status',[OrderController::class,'updateStatus']);//To Update Status's Order
+    Route::patch('orders/{order}/books/{book}/payment',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
+
     Route::patch('orders/{order}/shipment_status',[OrderController::class,'updateShipmentStatus']);//To Update Status's Order
     Route::patch('orders/{order}/payment_status',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
 
 
     Route::get('record', [UserController::class, 'showOrderDetails']);
-
-
+    // Favorite
+    Route::post('books/{book}/favorite',[BookController::class,'toggleFavorite']);
+    Route::get('favorites',[BookController::class,'getFavorites']);
 });
