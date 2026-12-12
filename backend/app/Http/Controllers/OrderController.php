@@ -8,7 +8,6 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Psy\Completion\FuzzyMatcher;
 
 class OrderController extends Controller
 {
@@ -16,12 +15,10 @@ class OrderController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-
-
     {
         return response()->json(Order::with(['borrower', 'books'])->get(), 200);
     }
-    
+
     /**
      * Store a newly created resource in storage.
      */
@@ -46,7 +43,7 @@ class OrderController extends Controller
         }
 
         $order = DB::transaction(function () use ($validated,$database_books) {
-            $total = 0;
+$total = 0;
             $order = Order::create([
                 'user_id' => Auth::user()->id,
                 'total_price' => 0,
@@ -58,9 +55,6 @@ class OrderController extends Controller
                 $order->books()->attach([$book['id'] => [
                     'quantity' => $book['quantity'],
                     'return_date' => $book['return_date'],
-                    'price' => 0,
-                    'status' => 'preparing',
-                    'address' => 'non'
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
@@ -100,11 +94,12 @@ class OrderController extends Controller
     {
         //
     }
- 
+
+
     public function updateShipmentStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'shipment_status' => 'required|in:preparing,sent,received',
+            'shipment_status' => 'required|in:preparing,sent,recieved',
         ]);
         if ($order->shipment_status !== 'sent'&&$validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
             {
@@ -113,7 +108,7 @@ class OrderController extends Controller
                         $book->decrement('quantity',$book->pivot->quantity);
                     }
             }
-        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'received') // Status = received ==> increment in DataBase
+        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'recieved') // Status = received ==> increment in DataBase
             {
                 foreach ($order->books as $book)
                     {
@@ -122,15 +117,16 @@ class OrderController extends Controller
             }
         $order->update($validated);
 
-        return response()->json(['message' => 'Status Updated Successfully']);
-        }
-    public function updatePaymentStatus(Request $request,Order $order,Book $book){
-        
-        $validated = $request->validate(['payment_status' => 'required|in:paid,unpaid']);
+        return response()->json(['message' => 'Status Updated Successfully', 'order' => $order]);
+    }
 
-        $order->books()->updateExistingPivot($book->id,['payment_status' => $validated['payment_status']]);
+    public function updatePaymentStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'paying_status' => 'required|in:paid,unpaid',
+        ]);
+        $order->update($validated);
 
-        return response()->json(['message' => 'Payment Status Updated Successfully']);
-
+        return response()->json(['message' => 'Payment Status Updated Successfully', 'order' => $order]);
     }
 }
