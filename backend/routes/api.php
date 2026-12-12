@@ -83,9 +83,6 @@ Route::middleware('auth:sanctum')->group(function () {
     //Oreders
     Route::post('order', [OrderController::class, 'store']); //Making Oreder
     Route::get('orders', [OrderController::class,'index']);  // Show All Oreders In Dashborad
-    Route::patch('orders/{order}/books/{book}/status',[OrderController::class,'updateStatus']);//To Update Status's Order
-    Route::patch('orders/{order}/books/{book}/payment',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
-
     Route::patch('orders/{order}/shipment_status',[OrderController::class,'updateShipmentStatus']);//To Update Status's Order
     Route::patch('orders/{order}/payment_status',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
 
@@ -95,3 +92,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('books/{book}/favorite',[BookController::class,'toggleFavorite']);
     Route::get('favorites',[BookController::class,'getFavorites']);
 });
+
+
+
+
+//*   book details (cover , rating , publish date .....)
+//TODO   payment
+//*   seeders
+//TODO   accessability (admin and user access)
+
+//decreament
+//return date : for the order all ,,,,
+//return date : put a date limit (a month for example)
+// returning logic ????

@@ -27,7 +27,7 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'phone_number' => fake()->unique()->numerify('09########'),
-            'role'=>fake()->randomElement(['user','admin']),
+            'role'=>'user',
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
