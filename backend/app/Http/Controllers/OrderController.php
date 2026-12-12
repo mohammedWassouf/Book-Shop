@@ -16,19 +16,18 @@ class OrderController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-    {  
-return Order::with([
-        'borrower',
-        'books'
-    ])->get();
 
+
+    {
+        return response()->json(Order::with(['borrower', 'books'])->get(), 200);
     }
-
+    
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
+
         $borrower_id = Auth::user()->id;
         $validated = $request->validate([
             'books' => ['required', 'array', 'min:1'],
@@ -37,21 +36,23 @@ return Order::with([
             'books.*.return_date' => ['required', 'date', 'after:today'], //!  address
         ]);
 
+        $book_ids = collect($validated['books'])->pluck('id')->toArray();     //* updating logic here in order to send only one query :)
+        $database_books = Book::query()->whereIn('id', $book_ids)->get()->keyBy('id');
+
         foreach ($validated['books'] as $book) {
-            $database_book = Book::find($book['id']);
-            //dd($database_book);
-            if ($book['quantity'] > $database_book->quantity) {
+            if ($book['quantity'] > $database_books[$book['id']]->quantity) {
                 return response()->json(["message" => "quantities are more than what in the database"], 422);
             }
         }
 
-
-
-
-        $order = DB::transaction(function () use ($validated) {
-
+        $order = DB::transaction(function () use ($validated,$database_books) {
+            $total = 0;
             $order = Order::create([
-                'user_id' => Auth::user()->id
+                'user_id' => Auth::user()->id,
+                'total_price' => 0,
+                'shipment_status' => 'preparing',
+                'address' => 'non',
+                'paying_status' => 'unpaid'
             ]);
             foreach ($validated['books'] as $book) {
                 $order->books()->attach([$book['id'] => [
@@ -63,11 +64,15 @@ return Order::with([
                 ]]);
 
                 $database_book = Book::where('id', $book['id'])->first();
-                //$database_book->decrement('quantity', $book['quantity']);  //! decrement when status becomes sent ????
-            }
+
+               $total += $database_books[$book['id']]->price * $book['quantity'];
+
+
+                }
+            $order->update(['total_price' => $total]);
             return $order;
         });
-       
+
 
         return response()->json(["message" => "order created succefully", "borrower" => $borrower_id, "details" => $order], 201);
     }

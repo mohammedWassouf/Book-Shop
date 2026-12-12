@@ -17,11 +17,10 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
             $table->unique(['book_id', 'order_id']);
             $table->integer('quantity');
-            $table->integer('price')->nullable();
-            $table->enum('status', ['preparing', 'sent', 'recieved'])->default('preparing'); //!  change it to borrower
+            //price
+            //ship stat
+            //address
             $table->date('return_date');
-            $table->string('address')->nullable();
-            $table->enum('payment_status',['paid','unpaid'])->default('unpaid');
             $table->timestamps();
         });
     }

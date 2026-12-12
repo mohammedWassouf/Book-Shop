@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
 
-    protected $fillable = ['user_id'];
+    protected $fillable = ['user_id', 'total_price', 'shipment_status', 'address', 'paying_status'];
 
     function borrower()
     {
@@ -24,4 +24,6 @@ class Order extends Model
         'address',
         'payment_status');
     }
+
+
 }
