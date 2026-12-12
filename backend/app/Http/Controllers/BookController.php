@@ -41,7 +41,12 @@ class BookController extends Controller
             [
                 'title' => 'required | string | max:255 |unique:books,title',
                 'quantity' => 'nullable | integer |min:1 |max:999',
-                'price' => 'required | numeric | decimal:0,2 | min:0',
+                'price' => 'required | numeric | decimal:0,2 | min:0 |max:10.0',
+
+                'rating' => 'required | numeric | decimal:0,1 | min:0',
+                'publish_date' => 'required | date | before:today ',
+                'cover' => 'sometimes | image | mimes:png,jpg,jpeg,gif | max:3096',
+
                 'description' => 'nullable | string | max:1000',
                 'author' => 'required | string',
                 'category_ids' => 'required|array|min:1',
@@ -69,6 +74,18 @@ class BookController extends Controller
 
                 'author.required' => 'author field is required',
                 'author.string' => 'author must be a valid string',
+
+                'rating.required' => 'rating field is required',
+                'rating.numeric' => 'rating must be a valid number',
+                'rating.decimal' => 'rating must be something like 6.5', //            change it later
+                'rating.min' => 'rating cannot be less than 0',
+                'rating.max' => 'rating cannot be more than 10',
+
+                'publish_date.required' => 'publish date field is required',
+                'publish_date.date' => 'rating field must be a valid date',
+                'publish_date.before' => 'rating field must be a valid date before today',
+
+                'cover.max' => 'max size is 3 MB'
             ]
         );
 
@@ -157,7 +174,7 @@ class BookController extends Controller
         $books = Book::where(function ($query) use ($search_item) {
 
             $query->where('title', 'like', "%{$search_item}%")
-            ->orWhereHas('author', function ($aot_query) use ($search_item) {
+                ->orWhereHas('author', function ($aot_query) use ($search_item) {
                     $aot_query->where('name', 'like', "%{$search_item}%");
                 })
                 ->orWhereHas('categories', function ($cat_query) use ($search_item) {
@@ -172,28 +189,25 @@ class BookController extends Controller
         return response()->json(["message" => "did not found any books"], 404);
     }
 
-    function toggleFavorite (Book $book)
+    function toggleFavorite(Book $book)
     {
-        
+
         $user = User::findOrFail(Auth::id());
 
-    if ($user->favoriteBooks()->where('book_id', $book->id)->exists())
-    {
-        $user->favoriteBooks()->detach($book->id);
+        if ($user->favoriteBooks()->where('book_id', $book->id)->exists()) {
+            $user->favoriteBooks()->detach($book->id);
 
-        return response()->json(['message' => 'Removed from favorites']);
-    }
+            return response()->json(['message' => 'Removed from favorites']);
+        }
 
-    $user->favoriteBooks()->attach($book->id);
+        $user->favoriteBooks()->attach($book->id);
 
-    return response()->json(['message' => 'Added to favorites']);
-
+        return response()->json(['message' => 'Added to favorites']);
     }
     public function getFavorites()
-{
-    $user = User::findOrFail(Auth::id());
+    {
+        $user = User::findOrFail(Auth::id());
 
-    return response()->json($user->favoriteBooks()->get());
-}
-
+        return response()->json($user->favoriteBooks()->get());
+    }
 }

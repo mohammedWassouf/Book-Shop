@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained('users');
-            $table->enum('address', ['Hama', 'Damascus'])->default('Damascus');
+            $table->enum('address', ['Hama', 'Damascus','Tartous','Latakkia','Homs','Daraa','Swedaa','Raqqa','Aleppo','Der_Ezzor','Al_Hasaka','Idleb','Qunaitera'])->default('Damascus');
             $table->date('date_of_birth')->nullable();
             $table->string('avatar')->nullable();//image
             $table->timestamps();
