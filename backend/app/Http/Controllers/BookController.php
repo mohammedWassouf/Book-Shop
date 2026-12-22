@@ -22,7 +22,7 @@ class BookController extends Controller
      */
     public function index()
     {
-        $books=Book::all()->load(['author','categories']);
+        $books = Book::all()->load(['author', 'categories']);
         return response()->json(["message" => "here are all the books", "books" => $books], 200);
     }
 
@@ -104,15 +104,15 @@ class BookController extends Controller
                     'quantity' => $validated['quantity'] ?? 0,
                     'price' => $validated['price'],
                     'description' => $request->description,
-                    'rating'=>$validated['rating'],
-                    'cover'=>$validated['cover']??null,
-                    'available'=>$validated['quantity'] ?? 0
+                    'rating' => $validated['rating'],
+                    'cover' => $validated['cover'] ?? null,
+                    'available' => $validated['quantity'] ?? 0
 
 
                 ]
             );
             $book->categories()->attach($validated['category_ids']);
-            return response()->json(["message" => "book added successfully", "book" => $book->load(['author','categories'])], 201);
+            return response()->json(["message" => "book added successfully", "book" => $book->load(['author', 'categories'])], 201);
         }
 
 
@@ -131,10 +131,13 @@ class BookController extends Controller
             'quantity' => $validated['quantity'] ?? 0,
             'price' => $validated['price'],
             'description' => $request->description,
+            'rating' => $validated['rating'],
+            'cover' => $validated['cover'] ?? null,
+            'available' => $validated['quantity'] ?? 0
 
         ]);
         $book_2->categories()->attach($validated['category_ids']);
-        return response()->json(["message" => "book added successfully + author", "book" => $book_2, "author" => $new_made_author], 201);
+            return response()->json(["message" => "book added successfully", "book" => $book_2->load(['author', 'categories'])], 201);
     }
 
     /**
@@ -188,7 +191,8 @@ class BookController extends Controller
         })->get();
 
         if ($books->isNotEmpty()) {
-            return response()->json($books, 200);
+            $books2=$books->load(['author', 'categories']);
+            return response()->json($books2, 200);
         }
 
         return response()->json(["message" => "did not found any books"], 404);

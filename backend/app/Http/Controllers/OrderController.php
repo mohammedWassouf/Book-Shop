@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Order;
-
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +37,7 @@ class OrderController extends Controller
         $database_books = Book::query()->whereIn('id', $book_ids)->get()->keyBy('id');
 
         foreach ($validated['books'] as $book) {
-            if ($book['quantity'] > $database_books[$book['id']]->quantity) {
+            if ($book['quantity'] > $database_books[$book['id']]->available) {
                 return response()->json(["message" => "quantities are more than what in the database"], 422);
             }
         }
@@ -99,7 +99,7 @@ $total = 0;
     public function updateShipmentStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'shipment_status' => 'required|in:preparing,sent,recieved',
+            'shipment_status' => 'required|in:preparing,sent,recieved,returned',
         ]);
         if ($order->shipment_status !== 'sent'&&$validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
             {
@@ -108,11 +108,11 @@ $total = 0;
                         $book->decrement('quantity',$book->pivot->quantity);
                     }
             }
-        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'recieved') // Status = received ==> increment in DataBase
+        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'returned') // Status = returned ==> increment in DataBase
             {
                 foreach ($order->books as $book)
                     {
-                        $book->increment('quantity',$book->pivot->quantity);
+                        $book->increment('available',$book->pivot->quantity);
                     }
             }
         $order->update($validated);
@@ -122,10 +122,18 @@ $total = 0;
 
     public function updatePaymentStatus(Request $request, Order $order)
     {
+                    if ($order->paying_status ==='paid') {
+                        return response()->json(["message"=>"already paid"], 200);
+                    }
+        $user_id=$order->user_id;
+        $user=User::where('id',$user_id)->first();
         $validated = $request->validate([
             'paying_status' => 'required|in:paid,unpaid',
         ]);
         $order->update($validated);
+        if($validated['paying_status']==='paid'){
+            $user->decrement('balance', $order->total_price);
+        }
 
         return response()->json(['message' => 'Payment Status Updated Successfully', 'order' => $order]);
     }
