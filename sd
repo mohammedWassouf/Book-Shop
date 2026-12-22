@@ -1,0 +1,41 @@
+Mo Wassouf (12):
+      Merge pull request #1 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #2 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #3 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #4 from mohammedWassouf/Yahya-Hm
+      Merge pull request #5 from mohammedWassouf/Yahya-Hm
+      Merge pull request #6 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #7 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #8 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #9 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #10 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #11 from mohammedWassouf/Mo-Wassouf/first-branch
+      Merge pull request #12 from mohammedWassouf/Yahya-Hm
+
+Yahya (6):
+      Add Category CRUD & Fix Function StoreBook To Attach Category
+      Fix attaching multiple categories to same Book && add get book details endpoint
+      Add view Oreders && Update Order Status && Update Payment Status
+      Add Favorites Feature && Add Logic Decrement when Change statue
+      Resolve merge conflicts
+      Add To Favorites Feature && Fix Order Logic
+
+mohammedWassouf (17):
+      Initial Laravel backend
+      password logic changed
+      profile logic & modification for the previous work
+      seperating laravel and flutter folders
+      updating .env
+      books,authers,categories tables & their relationships & some of their logic
+      sorting books (admin),and the logic between the book and the author.  still not complete ( adding the same book with the same auther adds the quantities together)  and (update & delete & show)
+      e
+      gitignore
+      Merge branch 'main' into Mo-Wassouf/first-branch
+      adding searching logic
+      adding searching logic(by author)
+      making orders logic added
+      display borrower orders + updating logic in creating the order  in order to send only one query
+      modifing orders and book_order tables + related stuff
+      total price +modifing couple functions
+      seeders and factories
+

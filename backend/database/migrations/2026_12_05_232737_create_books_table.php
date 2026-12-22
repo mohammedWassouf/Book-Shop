@@ -19,7 +19,7 @@ return new class extends Migration
             $table->decimal('price', 10, 2);
             $table->decimal('rating', 3, 1)->nullable();;
             $table->date('publish_date')->nullable();
-            $table->string('cover')->nullable(); //image
+            $table->string('cover')->nullable(); 
             $table->unsignedInteger('available')->default(0);
             $table->text('description')->nullable();
             $table->timestamps();

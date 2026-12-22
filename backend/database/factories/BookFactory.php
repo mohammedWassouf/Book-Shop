@@ -18,15 +18,16 @@ class BookFactory extends Factory
      */
     public function definition(): array
     {
+        $quantity = fake()->numberBetween(1, 20);
         return [
             'author_id' => Author::factory(),
             'title' => fake()->sentence(3),
-            'quantity' => fake()->numberBetween(1, 20),
+            'quantity' => $quantity,
             'price' => fake()->randomFloat(2, 1, 75),
             'rating' => fake()->randomFloat(1, 1, 10),
             'publish_date' => fake()->date('Y-m-d'),
             'cover' => fake()->imageUrl(),
-            'available' => fake()->numberBetween(1, 15),
+            'available' => fake()->numberBetween(1, $quantity),
             'description' => fake()->paragraph(),
 
         ];

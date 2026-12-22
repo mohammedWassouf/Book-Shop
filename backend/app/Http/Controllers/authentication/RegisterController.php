@@ -17,7 +17,7 @@ class RegisterController extends Controller
             'name' => 'required | string | min:3 | max:20 ',
             'phone_number' => 'required | string | digits:10 | regex:/^09\d{8}$/ |unique:users,phone_number',
             'password' => 'required | string | min:8 | max:20 | confirmed ',
-            'role' => 'sometimes | string | in:admin,user'
+            'role' => 'nullable | string | in:admin,user'
 
         ], [
 
@@ -45,7 +45,7 @@ class RegisterController extends Controller
         $user =  User::create([
             'name' => $request->name,
             'phone_number' => $request->phone_number,
-            'role' => $request->role,
+            'role' => $request->role ?? 'user',
             'password' => $request->password,
         ]);
 

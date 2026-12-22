@@ -96,12 +96,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
-//*   book details (cover , rating , publish date .....)
 //TODO   payment
-//*   seeders
 //TODO   accessability (admin and user access)
-
-//decreament
-//return date : for the order all ,,,,
-//return date : put a date limit (a month for example)
-// returning logic ????
+//TODO   recieved =! returned
+//TODO   the rest of CRUD
+//!      profile avatar
+//?      return date : for the order all ,,,,
+//?      return date : put a date limit (a month for example)
+//?      returning logic ????
+//?      notifications
+//

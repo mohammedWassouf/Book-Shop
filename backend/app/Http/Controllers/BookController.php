@@ -22,7 +22,8 @@ class BookController extends Controller
      */
     public function index()
     {
-        return response()->json(["message" => "here are all the books", "books" => Book::all()], 200);
+        $books=Book::all()->load(['author','categories']);
+        return response()->json(["message" => "here are all the books", "books" => $books], 200);
     }
 
     /**
@@ -41,9 +42,9 @@ class BookController extends Controller
             [
                 'title' => 'required | string | max:255 |unique:books,title',
                 'quantity' => 'nullable | integer |min:1 |max:999',
-                'price' => 'required | numeric | decimal:0,2 | min:0 |max:10.0',
+                'price' => 'required | numeric | decimal:0,2 | min:0 |max:999.0',
 
-                'rating' => 'required | numeric | decimal:0,1 | min:0',
+                'rating' => 'required | numeric | decimal:0,1 | min:0 |max:10.0',
                 'publish_date' => 'required | date | before:today ',
                 'cover' => 'sometimes | image | mimes:png,jpg,jpeg,gif | max:3096',
 
@@ -103,11 +104,15 @@ class BookController extends Controller
                     'quantity' => $validated['quantity'] ?? 0,
                     'price' => $validated['price'],
                     'description' => $request->description,
+                    'rating'=>$validated['rating'],
+                    'cover'=>$validated['cover']??null,
+                    'available'=>$validated['quantity'] ?? 0
+
 
                 ]
             );
             $book->categories()->attach($validated['category_ids']);
-            return response()->json(["message" => "book added successfully", "book" => $book], 201);
+            return response()->json(["message" => "book added successfully", "book" => $book->load(['author','categories'])], 201);
         }
 
 
