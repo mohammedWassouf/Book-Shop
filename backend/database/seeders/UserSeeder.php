@@ -16,13 +16,19 @@ class UserSeeder extends Seeder
          User::factory()->create([
             'name' => 'main admin',
             'role' => 'main_admin',
-            'phone_number' => '0996461385',
+            'phone_number' => '0911111111',
         ]);
 
         User::factory()->create([
             'name' => 'admin',
             'role' => 'admin',
-            'phone_number' => '0912345678',
+            'phone_number' => '0922222222',
+        ]);
+
+        User::factory()->create([
+            'name' => 'user',
+            'role' => 'user',
+            'phone_number' => '0933333333',
         ]);
 
         User::factory()->count(50)->create();

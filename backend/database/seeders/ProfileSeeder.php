@@ -18,6 +18,6 @@ class ProfileSeeder extends Seeder
 
         foreach ($users as $user) {
             Profile::factory()->create(['user_id' => $user->id]);
-        }
+        }   
     }
 }

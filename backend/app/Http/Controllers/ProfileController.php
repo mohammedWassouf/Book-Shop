@@ -42,6 +42,8 @@ class ProfileController extends Controller
             $profile = Profile::create($validated);
             return response()->json(["message" => "profile has been created successfully !!", "profile" => $profile], 201);
         }
+        $profile = Profile::create($validated);
+            return response()->json(["message" => "profile has been created successfully !!", "profile" => $profile], 201);
     }
 
     /**
