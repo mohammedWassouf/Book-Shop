@@ -42,13 +42,14 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($validated,$database_books) {
-$total = 0;
+        $order = DB::transaction(function () use ($validated, $database_books) {
+            $total = 0;
+            $user = Auth::user()->load('profile');
             $order = Order::create([
                 'user_id' => Auth::user()->id,
                 'total_price' => 0,
                 'shipment_status' => 'preparing',
-                'address' => 'non',
+                'address' => $user->profile?->address,
                 'paying_status' => 'unpaid'
             ]);
             foreach ($validated['books'] as $book) {
@@ -59,10 +60,8 @@ $total = 0;
 
                 $database_book = Book::where('id', $book['id'])->first();
 
-               $total += $database_books[$book['id']]->price * $book['quantity'];
-
-
-                }
+                $total += $database_books[$book['id']]->price * $book['quantity'];
+            }
             $order->update(['total_price' => $total]);
             return $order;
         });
@@ -101,20 +100,18 @@ $total = 0;
         $validated = $request->validate([
             'shipment_status' => 'required|in:preparing,sent,recieved,returned',
         ]);
-        if ($order->shipment_status !== 'sent'&&$validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
-            {
-                foreach ($order->books as $book)
-                    {
-                        $book->decrement('quantity',$book->pivot->quantity);
-                    }
+        if ($order->shipment_status !== 'sent' && $validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
+        {
+            foreach ($order->books as $book) {
+                $book->decrement('available', $book->pivot->quantity);
             }
-        if ($order->shipment_status === 'sent'&&$validated['shipment_status'] === 'returned') // Status = returned ==> increment in DataBase
-            {
-                foreach ($order->books as $book)
-                    {
-                        $book->increment('available',$book->pivot->quantity);
-                    }
+        }
+        if ($order->shipment_status === 'sent' && $validated['shipment_status'] === 'returned') // Status = returned ==> increment in DataBase
+        {
+            foreach ($order->books as $book) {
+                $book->increment('available', $book->pivot->quantity);
             }
+        }
         $order->update($validated);
 
         return response()->json(['message' => 'Status Updated Successfully', 'order' => $order]);
@@ -122,19 +119,21 @@ $total = 0;
 
     public function updatePaymentStatus(Request $request, Order $order)
     {
-                    if ($order->paying_status ==='paid') {
-                        return response()->json(["message"=>"already paid"], 200);
-                    }
-        $user_id=$order->user_id;
-        $user=User::where('id',$user_id)->first();
+        if ($order->paying_status === 'paid') {
+            return response()->json(["message" => "already paid"], 200);
+        }
+        $user_id = $order->user_id;
+        $user = User::where('id', $user_id)->first();
         $validated = $request->validate([
             'paying_status' => 'required|in:paid,unpaid',
         ]);
-        $order->update($validated);
-        if($validated['paying_status']==='paid'){
-            $user->decrement('balance', $order->total_price);
-        }
 
+        if ($validated['paying_status'] === 'paid') {
+            if ($user->balance >= $order->total_price)
+                $user->decrement('balance', $order->total_price);
+            else return response()->json(["insufecunt funds"], 400);
+        }
+        $order->update($validated);
         return response()->json(['message' => 'Payment Status Updated Successfully', 'order' => $order]);
     }
 }
