@@ -47,6 +47,7 @@ class User extends Authenticatable
         return [
            // 'email_verified_at' => 'datetime',
             'password' => 'hashed',
+             'balance' => 'decimal:2',
         ];
     }
 
@@ -60,4 +61,9 @@ class User extends Authenticatable
     public function favoriteBooks(){
         return $this->belongsToMany(Book::class,'favorite_books');
     }
+
+    function balanceTransfers()
+{
+    return $this->hasMany(BalanceTransfer::class);
+}
 }

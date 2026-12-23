@@ -4,6 +4,7 @@ use App\Http\Controllers\authentication\LoginController;
 use App\Http\Controllers\authentication\LogoutController;
 use App\Http\Controllers\authentication\RegisterController;
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BalanceTransferController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrderController;
@@ -82,16 +83,30 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //Oreders
     Route::post('order', [OrderController::class, 'store']); //Making Oreder
-    Route::get('orders', [OrderController::class,'index']);  // Show All Oreders In Dashborad
-    Route::patch('orders/{order}/shipment_status',[OrderController::class,'updateShipmentStatus']);//To Update Status's Order
-    Route::patch('orders/{order}/payment_status',[OrderController::class,'updatePaymentStatus']);// To Change Payment Status's Order
+    Route::get('orders', [OrderController::class, 'index']);  // Show All Oreders In Dashborad
+    Route::patch('orders/{order}/shipment_status', [OrderController::class, 'updateShipmentStatus']); //To Update Status's Order
+    Route::patch('orders/{order}/payment_status', [OrderController::class, 'updatePaymentStatus']); // To Change Payment Status's Order
 
 
     Route::get('record', [UserController::class, 'showOrderDetails']);
     // Favorite
-    Route::post('books/{book}/favorite',[BookController::class,'toggleFavorite']);
-    Route::get('favorites',[BookController::class,'getFavorites']);
+    Route::post('books/{book}/favorite', [BookController::class, 'toggleFavorite']);
+    Route::get('favorites', [BookController::class, 'getFavorites']);
+
+
+    //WALLET
+
+    //user
+    Route::get('wallet_cash', [UserController::class, 'get_wallet_cash']);
+    Route::post('wallet/transfer_request', [BalanceTransferController::class, 'store']);
+    Route::post('wallet/my_transfers', [BalanceTransferController::class, 'my_transfers']);
+    //admin
+    Route::get('admin/transfers', [BalanceTransferController::class, 'index']);
+    Route::patch('admin/transfers/{transfer_id}', [BalanceTransferController::class, 'updateStatus']);
 });
+
+
+
 
 
 
