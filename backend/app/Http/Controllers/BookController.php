@@ -90,7 +90,8 @@ class BookController extends Controller
             ]
         );
 
-
+        $path = $request->file('cover')
+            ->store('books_covers', 'public');
         $author = Author::where('name', $request->author)->first();
 
         if (!($author === null)) {                                  // here code the adding logic
@@ -105,7 +106,7 @@ class BookController extends Controller
                     'price' => $validated['price'],
                     'description' => $request->description,
                     'rating' => $validated['rating'],
-                    'cover' => $validated['cover'] ?? null,
+                    'cover' => $path ?? null,
                     'available' => $validated['quantity'] ?? 0
 
 
@@ -132,7 +133,7 @@ class BookController extends Controller
             'price' => $validated['price'],
             'description' => $request->description,
             'rating' => $validated['rating'],
-            'cover' => $validated['cover'] ?? null,
+            'cover' =>  $path ?? null,
             'available' => $validated['quantity'] ?? 0
 
         ]);

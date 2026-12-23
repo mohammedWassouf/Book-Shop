@@ -60,7 +60,7 @@ class BalanceTransferController extends Controller
         ]);
         $transfer = BalanceTransfer::where('id', $transfer_id)->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($transfer_id, $validated, $transfer) {
+        DB::transaction(function () use ( $validated, $transfer) {
             if ($transfer->status !== 'pending') {
                 abort(422, 'this request has already been processed');
             }
@@ -73,6 +73,8 @@ class BalanceTransferController extends Controller
 
                 $user->increment('balance', $transfer->amount);
             }
+
+            
 
             $transfer->update([
                 'status' => $validated['status'],

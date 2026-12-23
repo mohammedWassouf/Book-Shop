@@ -131,7 +131,7 @@ class OrderController extends Controller
         if ($validated['paying_status'] === 'paid') {
             if ($user->balance >= $order->total_price)
                 $user->decrement('balance', $order->total_price);
-            else return response()->json(["insufecunt funds"], 400);
+            else return response()->json(["insufficient funds"], 400);
         }
         $order->update($validated);
         return response()->json(['message' => 'Payment Status Updated Successfully', 'order' => $order]);
