@@ -41,16 +41,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('delete', [ProfileController::class, 'destroy']);
         Route::put('update', [ProfileController::class, 'update']);
 
-        Route::get('showAll', [ProfileController::class, 'index']);
+        Route::get('showAll', [ProfileController::class, 'index'])->middleware('role:admin,main_admin');;
 
-        Route::get('checkRole', [ProfileController::class, 'checkRole']);
+        Route::get('checkRole', [ProfileController::class, 'checkRole'])->middleware('role:admin,main_admin');;
     });
 
 
 
 
     //AUTHORS
-    Route::prefix('author')->group(function () {
+    Route::prefix('author')->middleware('role:admin,main_admin,user')->group(function () {
         Route::get('get', [AuthorController::class, 'show']);
         Route::post('create', [AuthorController::class, 'store']);
         Route::delete('delete', [AuthorController::class, 'destroy']);
@@ -62,47 +62,47 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //BOOKS
     Route::prefix('book')->group(function () {
-        Route::get('get/{book}', [BookController::class, 'show']);
-        Route::post('create', [BookController::class, 'store']);
-        Route::delete('delete', [BookController::class, 'destroy']);
-        Route::put('update', [BookController::class, 'update']);
-        Route::get('showAll', [BookController::class, 'index']);
+        Route::get('get/{book}', [BookController::class, 'show'])->middleware('role:admin,main_admin,user');
+        Route::post('create', [BookController::class, 'store'])->middleware('role:admin,main_admin');
+        Route::delete('delete', [BookController::class, 'destroy'])->middleware('role:admin,main_admin');
+        Route::put('update', [BookController::class, 'update'])->middleware('role:admin,main_admin');
+        Route::get('showAll', [BookController::class, 'index'])->middleware('role:admin,main_admin,user');
     });
 
     //Category
-    Route::post('create_category', [CategoryController::class, 'store']);
-    Route::get('show_all_categories', [CategoryController::class, 'index']);
-    Route::delete('delete_category', [CategoryController::class, 'destroy']);
-    Route::post('books_by_category', [CategoryController::class, 'books_by_category']);
+    Route::post('create_category', [CategoryController::class, 'store'])->middleware('role:admin,main_admin');
+    Route::get('show_all_categories', [CategoryController::class, 'index'])->middleware('role:admin,main_admin,user');
+    Route::delete('delete_category', [CategoryController::class, 'destroy'])->middleware('role:admin,main_admin');
+    Route::post('books_by_category', [CategoryController::class, 'books_by_category'])->middleware('role:admin,main_admin,user');
 
 
 
     //SEARCHING FUNCTION (BOOK NAME / AUTHOR NAME / CATEGORY)
-    Route::get('search', [BookController::class, 'search']);
+    Route::get('search', [BookController::class, 'search'])->middleware('role:admin,main_admin,user');
 
 
     //Oreders
-    Route::post('order', [OrderController::class, 'store']); //Making Oreder
-    Route::get('orders', [OrderController::class, 'index']);  // Show All Oreders In Dashborad
-    Route::patch('orders/{order}/shipment_status', [OrderController::class, 'updateShipmentStatus']); //To Update Status's Order
-    Route::patch('orders/{order}/payment_status', [OrderController::class, 'updatePaymentStatus']); // To Change Payment Status's Order
+    Route::post('order', [OrderController::class, 'store'])->middleware('role:user'); //Making Oreder
+    Route::get('orders', [OrderController::class, 'index'])->middleware('role:admin,main_admin');  // Show All Oreders In Dashborad
+    Route::patch('orders/{order}/shipment_status', [OrderController::class, 'updateShipmentStatus'])->middleware('role:admin,main_admin'); //To Update Status's Order
+    Route::patch('orders/{order}/payment_status', [OrderController::class, 'updatePaymentStatus'])->middleware('role:admin,main_admin'); // To Change Payment Status's Order
 
 
-    Route::get('record', [UserController::class, 'showOrderDetails']);
+    Route::get('record', [UserController::class, 'showOrderDetails'])->middleware('role:user');
     // Favorite
-    Route::post('books/{book}/favorite', [BookController::class, 'toggleFavorite']);
-    Route::get('favorites', [BookController::class, 'getFavorites']);
+    Route::post('books/{book}/favorite', [BookController::class, 'toggleFavorite'])->middleware('role:user');
+    Route::get('favorites', [BookController::class, 'getFavorites'])->middleware('role:user');
 
 
     //WALLET
 
     //user
-    Route::get('wallet_cash', [UserController::class, 'get_wallet_cash']);
-    Route::post('wallet/transfer_request', [BalanceTransferController::class, 'store']);
-    Route::post('wallet/my_transfers', [BalanceTransferController::class, 'my_transfers']);
+    Route::get('wallet_cash', [UserController::class, 'get_wallet_cash'])->middleware('role:user');
+    Route::post('wallet/transfer_request', [BalanceTransferController::class, 'store'])->middleware('role:user');
+    Route::post('wallet/my_transfers', [BalanceTransferController::class, 'my_transfers'])->middleware('role:user');
     //admin
-    Route::get('admin/transfers', [BalanceTransferController::class, 'index']);
-    Route::patch('admin/transfers/{transfer_id}', [BalanceTransferController::class, 'updateStatus']);
+    Route::get('admin/transfers', [BalanceTransferController::class, 'index'])->middleware('role:admin,main_admin');
+    Route::patch('admin/transfers/{transfer_id}', [BalanceTransferController::class, 'updateStatus'])->middleware('role:admin,main_admin');
 });
 
 
@@ -111,10 +111,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
-//TODO   payment
-//TODO   accessability (admin and user access)
-//TODO   recieved =! returned
+//*done   accessability (admin and user access)
 //TODO   the rest of CRUD
+//TODO   OTP
+//TODO   make admins
+
 //!      profile avatar
 //?      return date : for the order all ,,,,
 //?      return date : put a date limit (a month for example)
