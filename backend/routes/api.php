@@ -109,15 +109,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
-
-
-//*done   accessability (admin and user access)
 //TODO   the rest of CRUD
 //TODO   OTP
 //TODO   make admins
 
-//!      profile avatar
-//?      return date : for the order all ,,,,
+//!      capitial and small letters in books , authors .....
+//!      trim
+//!      lock for update for the whole app
+
 //?      return date : put a date limit (a month for example)
 //?      returning logic ????
 //?      notifications

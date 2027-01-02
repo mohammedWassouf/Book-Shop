@@ -17,10 +17,6 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
             $table->unique(['book_id', 'order_id']);
             $table->integer('quantity');
-            //price
-            //ship stat
-            //address
-            $table->date('return_date');
             $table->timestamps();
         });
     }
