@@ -51,4 +51,26 @@ class RegisterController extends Controller
 
         return response()->json(["message" => "WELCOME ! ,account created succefully ", "user" => $user], 201);
     }
+
+
+    public function createAdmin(Request $request)  {
+        if ($request->user()?->role !== 'main_admin') {
+            return response()->json(['message' => 'Only main admin can create admins'], 403);}
+
+        
+        $validated = $request->validate([
+            'name' => 'required|string|min:3|max:20',
+            'phone_number' => ['required','string','digits:10','regex:/^09\d{8}$/','unique:users,phone_number'],
+            'password' => 'required|string|min:8|max:20|confirmed'
+            ]);
+
+        $admin = User::create([
+            'name' => $validated['name'],
+            'phone_number' => $validated['phone_number'],
+            'password' => $validated['password'],
+            'role' => 'admin'
+            ]);
+            
+    return response()->json(['message' => 'Admin created successfully','admin' => $admin], 201);
+    }
 }

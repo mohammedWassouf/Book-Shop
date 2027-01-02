@@ -10,6 +10,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -64,8 +65,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('book')->group(function () {
         Route::get('get/{book}', [BookController::class, 'show'])->middleware('role:admin,main_admin,user');
         Route::post('create', [BookController::class, 'store'])->middleware('role:admin,main_admin');
-        Route::delete('delete', [BookController::class, 'destroy'])->middleware('role:admin,main_admin');
-        Route::put('update', [BookController::class, 'update'])->middleware('role:admin,main_admin');
+        Route::delete('delete/{book}', [BookController::class, 'destroy'])->middleware('role:admin,main_admin');
+        Route::patch('update/{book}', [BookController::class, 'update'])->middleware('role:admin,main_admin');
         Route::get('showAll', [BookController::class, 'index'])->middleware('role:admin,main_admin,user');
     });
 
@@ -103,6 +104,13 @@ Route::middleware('auth:sanctum')->group(function () {
     //admin
     Route::get('admin/transfers', [BalanceTransferController::class, 'index'])->middleware('role:admin,main_admin');
     Route::patch('admin/transfers/{transfer_id}', [BalanceTransferController::class, 'updateStatus'])->middleware('role:admin,main_admin');
+
+    //creatAdmin
+    Route::post('admin/create',[RegisterController::class, 'createAdmin'])->middleware('role:main_admin');  // create admin from The main admin
+
+    //Reports
+    Route::get('reports/orders', [ReportController::class, 'ordersReport'])->middleware('role:admin,main_admin');
+    Route::get('reports/books', [ReportController::class, 'borrowedBooksReport'])->middleware('role:admin,main_admin');
 });
 
 
@@ -111,7 +119,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 //TODO   the rest of CRUD
 //TODO   OTP
-//TODO   make admins
+//TODO   make admins ==> Doneeeeeeee
 
 //!      capitial and small letters in books , authors .....
 //!      trim

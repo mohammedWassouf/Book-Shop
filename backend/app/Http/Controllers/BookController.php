@@ -108,18 +108,74 @@ class BookController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Book $book)
-    {
-        //
+{
+    $validated = $request->validate([
+        'title' => 'sometimes|required|string|max:255',
+        'quantity' => 'sometimes|required|integer|min:0|max:999',
+        'price' => 'sometimes|required|numeric|decimal:0,2|min:0|max:999',
+        'rating' => 'sometimes|required|numeric|decimal:0,1|min:0|max:10',
+        'publish_date' => 'sometimes|required|date|before:today',
+        'cover' => 'sometimes|image|mimes:png,jpg,jpeg,gif|max:3096',
+        'description' => 'sometimes|nullable|string|max:1000',
+        'category_ids' => 'sometimes|required|array|min:1',
+        'category_ids.*' => 'integer|distinct|exists:categories,id',
+        'author' => 'prohibited',
+        'author_id' => 'prohibited'
+    ]);
+
+    // للتاكد من عدم انقاص الكمية في حال وجود استعارة 
+    if (array_key_exists('quantity', $validated)) {
+        $difference = $validated['quantity'] - $book->quantity;
+
+        if ($book->available + $difference < 0) {
+            return response()->json([
+                'message' => 'Cannot reduce quantity below borrowed copies'
+            ], 422);
+        }
+
+        $book->available += $difference;
+        $book->quantity = $validated['quantity'];
     }
+
+
+    foreach (['title','price','rating','publish_date','description'] as $field) {
+        if (array_key_exists($field, $validated)) {
+            $book->$field = $validated[$field];
+        }
+    }
+
+    // Update cover if provided
+    if ($request->hasFile('cover')) {
+        $book->cover = $request->file('cover')->store('books_covers', 'public');
+    }
+
+    $book->save();
+
+    // Update categories only if provided
+    if (array_key_exists('category_ids', $validated)) {
+        $book->categories()->sync($validated['category_ids']);
+    }
+
+    return response()->json([
+        'message' => 'Book updated successfully',
+        'book' => $book->fresh()->load(['author', 'categories'])
+    ], 200);
+}
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(Book $book)
-    {
-        //
+{
+    if ($book->orders()->exists()) {
+        return response()->json([
+            'message' => 'Cannot delete book because it has order records'], 409);
     }
 
+    $book->delete();
+
+    return response()->json(['message' => 'Book deleted successfully'], 200);
+}
 
     ///////////////////
 

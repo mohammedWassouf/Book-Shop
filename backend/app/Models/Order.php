@@ -11,9 +11,9 @@ class Order extends Model
 
     protected $fillable = ['user_id', 'total_price', 'shipment_status', 'address', 'paying_status','return_date'];
 
-    function borrower()
+    public function borrower()
     {
-        return $this->belongsTo(User::class)->where('role', 'user'); //!  change it to borrower
+    return $this->belongsTo(User::class, 'user_id');
     }
 
     function books()
