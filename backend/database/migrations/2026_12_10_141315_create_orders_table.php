@@ -17,8 +17,10 @@ return new class extends Migration
             $table->decimal('total_price',10,2)->nullable();
             $table->enum('shipment_status', ['preparing', 'sent', 'recieved','returned'])->default('preparing'); //!  change it to borrower
             $table->string('address')->nullable();
+            $table->date('return_date')->nullable();
             $table->enum('paying_status', ['paid', 'unpaid'])->default('unpaid');
             $table->timestamps();
+
         });
     }
 

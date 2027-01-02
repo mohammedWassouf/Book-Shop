@@ -9,7 +9,7 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'total_price', 'shipment_status', 'address', 'paying_status'];
+    protected $fillable = ['user_id', 'total_price', 'shipment_status', 'address', 'paying_status','return_date'];
 
     function borrower()
     {
@@ -18,6 +18,6 @@ class Order extends Model
 
     function books()
     {
-        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity', 'return_date');
+        return $this->belongsToMany(Book::class, 'book_order')->withPivot('quantity');
     }
 }

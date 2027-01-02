@@ -30,7 +30,8 @@ class OrderController extends Controller
             'books' => ['required', 'array', 'min:1'],
             'books.*.id' => ['required', 'integer', 'distinct', 'exists:books,id'],
             'books.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
-            'books.*.return_date' => ['required', 'date', 'after:today'], //!  address
+            'address' => ['required', 'string', 'min:5', 'max:255'],
+            'return_date' => ['required', 'date', 'after:today']
         ]);
 
         $book_ids = collect($validated['books'])->pluck('id')->toArray();     //* updating logic here in order to send only one query :)
@@ -49,16 +50,16 @@ class OrderController extends Controller
                 'user_id' => Auth::user()->id,
                 'total_price' => 0,
                 'shipment_status' => 'preparing',
-                'address' => $user->profile?->address,
-                'paying_status' => 'unpaid'
+                'address' => $validated['address'],
+                'paying_status' => 'unpaid',
+                'return_date'     => $validated['return_date'],
             ]);
             foreach ($validated['books'] as $book) {
-                $order->books()->attach([$book['id'] => [
-                    'quantity' => $book['quantity'],
-                    'return_date' => $book['return_date'],
-                ]]);
-
-                $database_book = Book::where('id', $book['id'])->first();
+                $order->books()->attach([
+                    $book['id'] => [
+                        'quantity' => $book['quantity'],
+                    ],
+                ]);
 
                 $total += $database_books[$book['id']]->price * $book['quantity'];
             }
@@ -97,23 +98,47 @@ class OrderController extends Controller
 
     public function updateShipmentStatus(Request $request, Order $order)
     {
+        if ($order->paying_status === 'unpaid') {
+            return response()->json(["message" => "user must pay first"], 200);
+        }
+
+
+
         $validated = $request->validate([
             'shipment_status' => 'required|in:preparing,sent,recieved,returned',
         ]);
-        if ($order->shipment_status !== 'sent' && $validated['shipment_status'] === 'sent')  // Status = Sent ==> Decrement from DataBase
-        {
-            foreach ($order->books as $book) {
-                $book->decrement('available', $book->pivot->quantity);
-            }
-        }
-        if ($order->shipment_status === 'sent' && $validated['shipment_status'] === 'returned') // Status = returned ==> increment in DataBase
-        {
-            foreach ($order->books as $book) {
-                $book->increment('available', $book->pivot->quantity);
-            }
-        }
-        $order->update($validated);
 
+
+
+        if ($order->shipment_status === $validated['shipment_status']) {
+            return response()->json(["message" => "already proceeded"], 200);
+        }
+
+
+        try {
+            DB::transaction(function () use ($order, $validated) {
+                if ($order->shipment_status !== 'sent' && $validated['shipment_status'] === 'sent') {
+                    foreach ($order->books as $book) {
+                       
+                        if ($book->available < $book->pivot->quantity) {
+                            throw new \RuntimeException("not enough stock available for book: {$book->title}");
+                        }
+
+                        $book->decrement('available', $book->pivot->quantity);
+                    }
+                }
+
+                if ($order->shipment_status === 'sent' && $validated['shipment_status'] === 'returned') {
+                    foreach ($order->books as $book) {
+                        $book->increment('available', $book->pivot->quantity);
+                    }
+                }
+
+                $order->update($validated);
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
         return response()->json(['message' => 'Status Updated Successfully', 'order' => $order]);
     }
 
@@ -125,7 +150,7 @@ class OrderController extends Controller
         $user_id = $order->user_id;
         $user = User::where('id', $user_id)->first();
         $validated = $request->validate([
-            'paying_status' => 'required|in:paid,unpaid',
+            'paying_status' => 'required|in:paid',
         ]);
 
         if ($validated['paying_status'] === 'paid') {
